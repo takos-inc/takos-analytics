@@ -1,0 +1,7 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: takos-analytics
+Source: https://github.com/takos-inc/takos-analytics
+
+Files: *
+Copyright: 2026 Takos Inc.
+License: MIT

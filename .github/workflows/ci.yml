@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.2"
+      - run: env -u NODE_ENV bun install --frozen-lockfile
+      - run: env -u NODE_ENV bun run check
+
+  verify-edge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: takos-inc/takoform-edge-modules/actions/verify-edge-app@v0.2.0
+        with:
+          run-tofu-validate: "true"
+          require-pinned: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') }}

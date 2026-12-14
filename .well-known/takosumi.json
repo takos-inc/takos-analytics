@@ -1,0 +1,183 @@
+{
+  "apiVersion": "takosumi.com/v2.6",
+  "kind": "Repository",
+  "install": {
+    "modules": {
+      "deploy/takoform-edge-v1": {
+        "inputs": [
+          {
+            "name": "project_name",
+            "source": { "kind": "capsule_name" },
+            "role": "service_name",
+            "type": "string",
+            "format": "subdomain",
+            "label": { "ja": "サービス名", "en": "Service name" },
+            "helper": {
+              "ja": "ワークスペース内で使う Takos Analytics の名前です。",
+              "en": "Unique name for this Takos Analytics instance in your workspace."
+            },
+            "advanced": true
+          },
+          {
+            "name": "app_capsule_id",
+            "source": { "kind": "capsule_id" },
+            "type": "string",
+            "label": { "ja": "現在のアプリ", "en": "Current app" }
+          },
+          {
+            "name": "takosumi_workspace_id",
+            "source": { "kind": "workspace_id" },
+            "type": "string",
+            "label": { "ja": "現在の Workspace", "en": "Current Workspace" }
+          },
+          {
+            "name": "takosumi_accounts_issuer_url",
+            "source": { "kind": "module_default" },
+            "type": "string",
+            "format": "url",
+            "label": { "ja": "Takosumi Accounts 発行者", "en": "Takosumi Accounts issuer" },
+            "advanced": true
+          },
+          {
+            "name": "takosumi_accounts_client_id",
+            "source": { "kind": "module_default" },
+            "type": "string",
+            "label": { "ja": "Takosumi Accounts クライアント", "en": "Takosumi Accounts client" },
+            "advanced": true
+          },
+          {
+            "name": "takosumi_accounts_owner_sub",
+            "source": { "kind": "module_default" },
+            "type": "string",
+            "label": { "ja": "オーナーアカウント ID", "en": "Owner account subject" },
+            "advanced": true
+          },
+          {
+            "name": "worker_manifest_url",
+            "source": { "kind": "module_default" },
+            "type": "string",
+            "format": "url",
+            "label": { "ja": "Worker マニフェスト URL", "en": "Worker manifest URL" },
+            "advanced": true
+          },
+          {
+            "name": "worker_manifest_sha256",
+            "source": { "kind": "module_default" },
+            "type": "string",
+            "label": { "ja": "Worker マニフェスト SHA-256", "en": "Worker manifest SHA-256" },
+            "advanced": true
+          },
+          {
+            "name": "assets_manifest_url",
+            "source": { "kind": "module_default" },
+            "type": "string",
+            "format": "url",
+            "label": { "ja": "静的アセットマニフェスト URL", "en": "Static assets manifest URL" },
+            "advanced": true
+          },
+          {
+            "name": "assets_manifest_sha256",
+            "source": { "kind": "module_default" },
+            "type": "string",
+            "label": { "ja": "静的アセットマニフェスト SHA-256", "en": "Static assets manifest SHA-256" },
+            "advanced": true
+          },
+          {
+            "name": "schema_manifest_url",
+            "source": { "kind": "module_default" },
+            "type": "string",
+            "format": "url",
+            "label": { "ja": "スキーママニフェスト URL", "en": "Schema manifest URL" },
+            "advanced": true
+          },
+          {
+            "name": "schema_manifest_sha256",
+            "source": { "kind": "module_default" },
+            "type": "string",
+            "label": { "ja": "スキーママニフェスト SHA-256", "en": "Schema manifest SHA-256" },
+            "advanced": true
+          }
+        ],
+        "requires": [
+          {
+            "kind": "identity.oidc",
+            "callbackPath": "/api/auth/callback",
+            "scopes": ["openid", "profile", "email"],
+            "originOutput": "launch_url",
+            "deliver": {
+              "variables": {
+                "issuerUrl": "takosumi_accounts_issuer_url",
+                "clientId": "takosumi_accounts_client_id",
+                "ownerSubject": "takosumi_accounts_owner_sub"
+              }
+            }
+          }
+        ],
+        "interfaces": [
+          {
+            "key": "launcher",
+            "name": "takos-analytics.launcher",
+            "spec": {
+              "type": "interface.ui.surface",
+              "version": "1",
+              "document": {
+                "launcher": true,
+                "display": {
+                  "title": "Takos Analytics",
+                  "icon": "/icon.svg"
+                }
+              },
+              "inputs": {
+                "url": {
+                  "source": "output",
+                  "outputName": "launch_url",
+                  "outputType": "url"
+                }
+              },
+              "access": { "visibility": "workspace" }
+            },
+            "bindingRequests": [
+              {
+                "key": "installer",
+                "subject": { "source": "installing_principal" },
+                "permissions": ["ui.open"],
+                "delivery": { "type": "none" }
+              }
+            ]
+          },
+          {
+            "key": "mcp",
+            "name": "takos-analytics.mcp",
+            "spec": {
+              "type": "mcp.server",
+              "version": "2025-11-25",
+              "document": {
+                "transport": "streamable-http",
+                "display": { "title": "Takos Analytics" }
+              },
+              "inputs": {
+                "endpoint": {
+                  "source": "output",
+                  "outputName": "mcp_url",
+                  "outputType": "url"
+                }
+              },
+              "access": {
+                "visibility": "workspace",
+                "resourceUriInput": "endpoint"
+              }
+            },
+            "bindingRequests": [
+              {
+                "key": "installer",
+                "subject": { "source": "installing_principal" },
+                "permissions": ["mcp.invoke"],
+                "delivery": { "type": "oauth2" }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

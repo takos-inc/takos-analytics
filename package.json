@@ -1,0 +1,23 @@
+{
+  "name": "takos-analytics",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cookie-less, privacy-first lightweight web analytics with daily rotating cryptographic salts, < 2 KB embeddable tracker, monochrome owner dashboard, and Streamable-HTTP MCP (2025-11-25) for Takoform Edge v1",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "bun scripts/prepare-edge-kit.ts",
+    "build": "bun scripts/prepare-edge-kit.ts && bun scripts/build.ts",
+    "check:bundle": "bun scripts/prepare-edge-kit.ts && bun scripts/check-bundle.ts",
+    "typecheck": "bun scripts/prepare-edge-kit.ts && tsc --noEmit",
+    "test": "bun scripts/prepare-edge-kit.ts && bun test",
+    "check": "bun scripts/prepare-edge-kit.ts && bun run typecheck && bun run check:bundle && bun run test"
+  },
+  "dependencies": {
+    "@takos-inc/edge-kit": "github:takos-inc/edge-kit#v0.1.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.0",
+    "typescript": "^5.8.2"
+  }
+}
